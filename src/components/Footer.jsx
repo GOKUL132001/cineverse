@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Send, Globe, Check } from 'lucide-react';
 
 const Footer = () => {
@@ -125,11 +126,11 @@ const Footer = () => {
           <div className="space-y-3">
             <h4 className="text-xs uppercase font-extrabold tracking-widest text-slate-300 border-b border-slate-900 pb-2">Browse</h4>
             <div className="flex flex-col space-y-2 text-sm text-slate-400">
-              <a href="#home" className="hover:text-white transition-colors">Home</a>
-              <a href="#movies" className="hover:text-white transition-colors">TV Shows</a>
-              <a href="#movies" className="hover:text-white transition-colors">Movies</a>
-              <a href="#categories" className="hover:text-white transition-colors">Genres</a>
-              <a href="#my-list" className="hover:text-white transition-colors">My List</a>
+              <Link to="/tv-shows" className="hover:text-white transition-colors">TV Shows</Link>
+              <Link to="/movies" className="hover:text-white transition-colors">Movies</Link>
+              <Link to="/new-and-popular" className="hover:text-white transition-colors">New & Popular</Link>
+              <Link to="/my-list" className="hover:text-white transition-colors">My List</Link>
+              <Link to="/watched-history" className="hover:text-white transition-colors">Watched History</Link>
             </div>
           </div>
 

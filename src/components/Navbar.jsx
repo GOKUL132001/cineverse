@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Bell, Menu, X, ChevronDown, User, Settings, LogOut, HelpCircle, Film, Tv } from 'lucide-react';
+import { useMyList } from '../context/MyListContext';
+
+const LINK_PATHS = {
+  'TV Shows': '/tv-shows',
+  'Movies': '/movies',
+  'New & Popular': '/new-and-popular',
+  'My List': '/my-list',
+  'Watched History': '/watched-history'
+};
 
 const Navbar = ({ onSearch }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { myListIds } = useMyList();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -55,25 +68,38 @@ const Navbar = ({ onSearch }) => {
           
           {/* Logo & Navigation */}
           <div className="flex items-center gap-8">
-            <a href="#" className="flex items-center gap-2 group">
+            <Link to="/" className="flex items-center gap-2 group">
               <span className="text-2xl font-extrabold tracking-wider bg-gradient-to-r from-violet-400 via-pink-500 to-cyan-400 bg-clip-text text-transparent group-hover:scale-105 transition-transform duration-300">
                 CINE<span className="text-cyan-400">VERSE</span>
               </span>
               <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse-glow"></div>
-            </a>
+            </Link>
 
             {/* Desktop Nav Links */}
             <div className="hidden md:flex items-center space-x-6">
-              {['Home', 'TV Shows', 'Movies', 'New & Popular', 'My List'].map((link) => (
-                <a
-                  key={link}
-                  href={`#${link.toLowerCase().replace(/\s+/g, '-')}`}
-                  className="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all duration-300 relative group py-2"
-                >
-                  {link}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-violet-500 to-pink-500 transition-all duration-300 group-hover:w-full"></span>
-                </a>
-              ))}
+              {['TV Shows', 'Movies', 'New & Popular', 'My List', 'Watched History'].map((link) => {
+                const path = LINK_PATHS[link];
+                const isActive = location.pathname === path;
+                return (
+                  <Link
+                    key={link}
+                    to={path}
+                    className={`text-sm font-medium transition-all duration-300 relative group py-2 flex items-center ${
+                      isActive ? 'text-white scale-105 font-semibold' : 'text-slate-300 hover:text-white hover:scale-105'
+                    }`}
+                  >
+                    {link}
+                    {link === 'My List' && myListIds.length > 0 && (
+                      <span className="ml-1.5 px-1.5 py-0.5 text-[9px] font-black bg-pink-500 text-white rounded-full leading-none shadow-md">
+                        {myListIds.length}
+                      </span>
+                    )}
+                    <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-violet-500 to-pink-500 transition-all duration-300 ${
+                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                    }`}></span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -253,16 +279,29 @@ const Navbar = ({ onSearch }) => {
       {isMobileMenuOpen && (
         <div id="mobile-drawer-menu" className="md:hidden bg-slate-950/95 backdrop-blur-lg border-b border-slate-900 py-6 px-4 space-y-4 shadow-2xl animate-fade-in">
           <div className="flex flex-col space-y-3">
-            {['Home', 'TV Shows', 'Movies', 'New & Popular', 'My List'].map((link) => (
-              <a
-                key={link}
-                href={`#${link.toLowerCase().replace(/\s+/g, '-')}`}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-base font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-xl hover:bg-slate-900/60 transition-colors"
-              >
-                {link}
-              </a>
-            ))}
+            {['TV Shows', 'Movies', 'New & Popular', 'My List', 'Watched History'].map((link) => {
+              const path = LINK_PATHS[link];
+              const isActive = location.pathname === path;
+              return (
+                <Link
+                  key={link}
+                  to={path}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`text-base font-semibold px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-violet-600/20 to-pink-600/20 text-white border-l-2 border-violet-500' 
+                      : 'text-slate-300 hover:text-white hover:bg-slate-900/60'
+                  }`}
+                >
+                  <span>{link}</span>
+                  {link === 'My List' && myListIds.length > 0 && (
+                    <span className="px-2 py-0.5 text-xs font-black bg-pink-500 text-white rounded-full leading-none">
+                      {myListIds.length}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
           <hr className="border-slate-900" />
           <div className="flex items-center gap-3 px-3 py-2">
